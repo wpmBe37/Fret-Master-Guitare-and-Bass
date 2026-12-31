@@ -1,0 +1,1132 @@
+<!DOCTYPE html>
+<html lang="fr" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FretMaster — Apprendre les notes (Guitare & Basse)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            studio: {
+              bg: '#0c0c0e',
+              card: '#141418',
+              border: '#25252d',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Ambiance studio sombre & manche en palissandre */
+    body {
+      background-color: #0c0c0e;
+      color: #f4f4f5;
+      font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    .fretboard-wood {
+      background: linear-gradient(180deg, #2b1d14 0%, #3b271a 45%, #241710 100%);
+      box-shadow: inset 0 4px 14px rgba(0, 0, 0, 0.7), inset 0 -4px 14px rgba(0, 0, 0, 0.7);
+    }
+
+    .fret-wire {
+      background: linear-gradient(90deg, #6b7280 0%, #e5e7eb 45%, #9ca3af 100%);
+      box-shadow: 1px 0 3px rgba(0, 0, 0, 0.65);
+    }
+
+    .nut-wire {
+      background: linear-gradient(90deg, #d6d3d1 0%, #f5f5f4 50%, #a8a29e 100%);
+      box-shadow: 2px 0 6px rgba(0, 0, 0, 0.85);
+    }
+
+    /* Cordes lisses et filetées */
+    .string-plain {
+      background: linear-gradient(180deg, #f4f4f5 0%, #a1a1aa 55%, #52525b 100%);
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.65);
+    }
+
+    .string-wound {
+      background: repeating-linear-gradient(
+        90deg,
+        #d4a373 0px,
+        #d4a373 2px,
+        #8a5a32 2px,
+        #8a5a32 3px
+      );
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.75);
+    }
+
+    /* Vibration des cordes */
+    @keyframes stringVibrate {
+      0%   { transform: translateY(0); }
+      15%  { transform: translateY(-2.5px); }
+      30%  { transform: translateY(2.2px); }
+      45%  { transform: translateY(-1.8px); }
+      60%  { transform: translateY(1.4px); }
+      75%  { transform: translateY(-0.8px); }
+      90%  { transform: translateY(0.5px); }
+      100% { transform: translateY(0); }
+    }
+
+    .vibrating {
+      animation: stringVibrate 0.42s ease-out;
+    }
+
+    /* Animation d'apparition des pastilles */
+    @keyframes popIn {
+      0%   { transform: scale(0.5); opacity: 0; }
+      70%  { transform: scale(1.1); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .badge-pop {
+      animation: popIn 0.18s ease-out;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-amber-500/30 selection:text-amber-200">
+
+  <!-- ===================================================================== -->
+  <!-- EN-TÊTE STUDIO                                                         -->
+  <!-- ===================================================================== -->
+  <header class="w-full border-b border-studio-border bg-[#0c0c0e]/90 backdrop-blur sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Logo & Titre -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center shadow-lg shadow-amber-500/20 text-zinc-950 font-extrabold text-lg">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m11.9 12.1 4.514-4.514"/>
+            <path d="M20.1 2.3a1 1 0 0 0-1.4 0l-1.114 1.114A2 2 0 0 0 17 4.828v1.344a2 2 0 0 1-.586 1.414A2 2 0 0 1 17.828 7h1.344a2 2 0 0 0 1.414-.586L21.7 5.3a1 1 0 0 0 0-1.4z"/>
+            <path d="m6 16 2 2"/>
+            <path d="M8.2 9.9C8.7 8.8 9.8 8 11 8c2.8 0 5 2.2 5 5 0 1.2-.8 2.3-1.9 2.8l-.9.4A2 2 0 0 0 12 18a4 4 0 0 1-4 4c-3.3 0-6-2.7-6-6a4 4 0 0 1 4-4 2 2 0 0 0 1.8-1.2z"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-white leading-none">
+            Fret<span class="text-amber-400">Master</span>
+          </h1>
+          <p id="header-subtitle" class="text-[11px] sm:text-xs text-zinc-400 mt-0.5">Guitare · Accordage standard Mi La Ré Sol Si Mi</p>
+        </div>
+      </div>
+
+      <!-- Statistiques -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <div class="px-3 py-1.5 rounded-xl bg-studio-card border border-studio-border text-center min-w-[68px]">
+          <div class="text-[10px] uppercase tracking-wider text-zinc-400 font-semibold">Score</div>
+          <div id="stat-score" class="text-base sm:text-lg font-extrabold text-white font-mono">0</div>
+        </div>
+        <div class="px-3 py-1.5 rounded-xl bg-studio-card border border-studio-border text-center min-w-[68px]">
+          <div class="text-[10px] uppercase tracking-wider text-zinc-400 font-semibold">Série</div>
+          <div id="stat-streak" class="text-base sm:text-lg font-extrabold text-amber-400 font-mono">0</div>
+        </div>
+        <div class="px-3 py-1.5 rounded-xl bg-studio-card border border-studio-border text-center min-w-[68px]">
+          <div class="text-[10px] uppercase tracking-wider text-zinc-400 font-semibold">Record</div>
+          <div id="stat-best" class="text-base sm:text-lg font-extrabold text-emerald-400 font-mono">0</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- ÉCRAN DE SÉLECTION D'INSTRUMENT AU DÉMARRAGE                          -->
+  <!-- ===================================================================== -->
+  <div id="start-overlay" class="fixed inset-0 z-50 bg-[#0c0c0e]/95 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="w-full max-w-2xl bg-studio-card border border-studio-border rounded-3xl p-6 sm:p-8 shadow-2xl text-center">
+      <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-br from-amber-400 to-amber-600 text-zinc-950 shadow-lg shadow-amber-500/20 mb-4">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m11.9 12.1 4.514-4.514"/>
+          <path d="M20.1 2.3a1 1 0 0 0-1.4 0l-1.114 1.114A2 2 0 0 0 17 4.828v1.344a2 2 0 0 1-.586 1.414A2 2 0 0 1 17.828 7h1.344a2 2 0 0 0 1.414-.586L21.7 5.3a1 1 0 0 0 0-1.4z"/>
+          <path d="m6 16 2 2"/>
+          <path d="M8.2 9.9C8.7 8.8 9.8 8 11 8c2.8 0 5 2.2 5 5 0 1.2-.8 2.3-1.9 2.8l-.9.4A2 2 0 0 0 12 18a4 4 0 0 1-4 4c-3.3 0-6-2.7-6-6a4 4 0 0 1 4-4 2 2 0 0 0 1.8-1.2z"/>
+        </svg>
+      </div>
+      <h2 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+        Choisis ton <span class="text-amber-400">instrument</span>
+      </h2>
+      <p class="text-sm text-zinc-400 mt-2 mb-6">
+        Tu pourras changer d'instrument à tout moment depuis les paramètres.
+      </p>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <button id="start-guitar" data-instrument="guitar" type="button" class="group cursor-pointer text-left p-5 rounded-2xl bg-zinc-900 border border-zinc-800 hover:border-amber-400 hover:bg-zinc-800/80 transition shadow-lg">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-3xl">🎸</span>
+            <span class="text-[11px] font-mono font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/30">6 cordes</span>
+          </div>
+          <div class="text-lg font-extrabold text-white group-hover:text-amber-400 transition">Guitare (6 cordes)</div>
+          <div class="text-xs text-zinc-400 mt-1">Accordage standard · Mi La Ré Sol Si Mi</div>
+          <div class="text-[11px] font-mono text-zinc-500 mt-2">E2 – A2 – D3 – G3 – B3 – E4</div>
+        </button>
+
+        <button id="start-bass" data-instrument="bass" type="button" class="group cursor-pointer text-left p-5 rounded-2xl bg-zinc-900 border border-zinc-800 hover:border-emerald-400 hover:bg-zinc-800/80 transition shadow-lg">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-3xl">🎵</span>
+            <span class="text-[11px] font-mono font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">4 cordes</span>
+          </div>
+          <div class="text-lg font-extrabold text-white group-hover:text-emerald-400 transition">Basse (4 cordes)</div>
+          <div class="text-xs text-zinc-400 mt-1">Accordage standard · Mi La Ré Sol</div>
+          <div class="text-[11px] font-mono text-zinc-500 mt-2">E1 – A1 – D2 – G2</div>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- CONTENU PRINCIPAL                                                      -->
+  <!-- ===================================================================== -->
+  <main class="flex-1 w-full max-w-7xl mx-auto px-3 sm:px-4 py-5 flex flex-col gap-5">
+
+    <!-- Barre de réglages & Mode de jeu -->
+    <section class="bg-studio-card border border-studio-border rounded-2xl p-3 sm:p-4 shadow-xl">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+
+        <!-- Sélecteur d'instrument & de mode -->
+        <div class="flex flex-wrap items-center gap-3">
+          <div class="inline-flex p-1 rounded-xl bg-zinc-900 border border-zinc-800">
+            <button id="inst-guitar" type="button" class="px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition bg-amber-500 text-zinc-950 shadow">
+              Guitare (6)
+            </button>
+            <button id="inst-bass" type="button" class="px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition text-zinc-300 hover:text-white">
+              Basse (4)
+            </button>
+          </div>
+
+          <div class="inline-flex p-1 rounded-xl bg-zinc-900 border border-zinc-800">
+            <button id="mode-guess" type="button" class="px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition bg-amber-500 text-zinc-950 shadow">
+              Trouver la note
+            </button>
+            <button id="mode-place" type="button" class="px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition text-zinc-300 hover:text-white">
+              Placer la note
+            </button>
+          </div>
+        </div>
+
+        <!-- Réglages compacts -->
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- Notation FR / EN -->
+          <div class="inline-flex p-1 rounded-xl bg-zinc-900 border border-zinc-800">
+            <button id="notation-fr" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold transition bg-zinc-700 text-white">Do Ré Mi</button>
+            <button id="notation-en" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold transition text-zinc-400 hover:text-white">C D E</button>
+          </div>
+
+          <!-- Altérations -->
+          <button id="toggle-accidentals" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold border border-zinc-800 bg-zinc-900 text-zinc-300 hover:text-white hover:border-zinc-700 transition">
+            Altérations : <span class="text-zinc-500">Naturelles</span>
+          </button>
+
+          <!-- Zone du manche -->
+          <div class="inline-flex p-1 rounded-xl bg-zinc-900 border border-zinc-800">
+            <button id="range-0-5" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold transition text-zinc-400 hover:text-white">0–5</button>
+            <button id="range-0-12" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold transition bg-zinc-700 text-white">0–12</button>
+            <button id="range-5-12" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold transition text-zinc-400 hover:text-white">5–12</button>
+          </div>
+
+          <!-- Révision libre -->
+          <button id="toggle-show-all" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold border border-zinc-800 bg-zinc-900 text-zinc-300 hover:text-white hover:border-zinc-700 transition">
+            Révision libre
+          </button>
+
+          <!-- Son -->
+          <button id="toggle-sound" type="button" title="Activer / Couper le son" class="p-2 rounded-xl border border-zinc-800 bg-zinc-900 text-amber-400 hover:border-zinc-700 transition">
+            <svg id="icon-sound-on" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+            </svg>
+            <svg id="icon-sound-off" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 hidden text-zinc-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+              <line x1="23" y1="9" x2="17" y2="15"/>
+              <line x1="17" y1="9" x2="23" y2="15"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Filtres de cordes -->
+      <div class="mt-3 pt-3 border-t border-zinc-800/80 flex flex-wrap items-center gap-2">
+        <span class="text-xs font-semibold text-zinc-400 mr-1">Cordes actives :</span>
+        <div id="string-filters" class="flex flex-wrap items-center gap-1.5"></div>
+        <button id="btn-all-strings" type="button" class="ml-auto text-xs font-semibold text-amber-400 hover:text-amber-300 transition">
+          Toutes
+        </button>
+      </div>
+    </section>
+
+    <!-- Zone de Question & Feedback -->
+    <section class="bg-studio-card border border-studio-border rounded-2xl p-4 sm:p-5 shadow-xl flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="text-center sm:text-left">
+        <div id="question-kicker" class="text-[11px] uppercase tracking-widest font-bold text-amber-400 mb-1">
+          Mode · Trouver la note
+        </div>
+        <h2 id="question-text" class="text-xl sm:text-2xl font-extrabold text-white tracking-tight">
+          Préparation...
+        </h2>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <div id="feedback-box" class="px-4 py-2 rounded-xl text-sm font-semibold border border-zinc-800 bg-zinc-900 text-zinc-400 min-w-[190px] text-center transition">
+          Prêt à jouer
+        </div>
+        <button id="btn-next" type="button" class="px-4 py-2 rounded-xl text-sm font-bold bg-zinc-800 hover:bg-zinc-700 text-white border border-zinc-700 transition">
+          Suivante →
+        </button>
+      </div>
+    </section>
+
+    <!-- Manche Interactif -->
+    <section class="bg-studio-card border border-studio-border rounded-2xl p-3 sm:p-5 shadow-2xl overflow-hidden">
+      <div class="flex items-center justify-between mb-3 px-1">
+        <div class="flex items-center gap-2 text-xs text-zinc-400">
+          <span class="inline-block w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+          <span>Clique sur n'importe quelle case pour écouter la note</span>
+        </div>
+        <span id="tuning-hint" class="text-[11px] font-mono text-zinc-500 hidden sm:inline">E B G D A E (aiguë en haut → grave en bas)</span>
+      </div>
+
+      <!-- Conteneur scrollable horizontalement sur mobile -->
+      <div class="w-full overflow-x-auto pb-2">
+        <div id="fretboard-wrapper" class="min-w-[780px] w-full select-none">
+          <!-- Numéros de frettes (en haut) -->
+          <div id="fret-numbers" class="grid mb-1.5 text-[11px] font-mono font-bold text-zinc-400"></div>
+
+          <!-- Corps du manche -->
+          <div id="fretboard-body" class="relative rounded-xl border border-zinc-700/80 fretboard-wood overflow-hidden">
+            <!-- Repères de touche (3, 5, 7, 9, 12 double) -->
+            <div id="fret-inlays" class="absolute inset-0 pointer-events-none"></div>
+            <!-- Grille interactive des frettes et cordes -->
+            <div id="fretboard-grid" class="relative z-10"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Panneau de réponse (Mode Trouver la note) -->
+    <section id="answer-panel" class="bg-studio-card border border-studio-border rounded-2xl p-4 shadow-xl">
+      <div id="note-buttons" class="grid grid-cols-4 sm:grid-cols-7 gap-2 sm:gap-3"></div>
+    </section>
+
+    <!-- Message d'aide (Mode Placer la note) -->
+    <section id="place-hint-panel" class="hidden bg-studio-card border border-studio-border rounded-2xl p-4 text-center text-sm text-zinc-400">
+      Clique directement sur la bonne case de la corde surlignée sur le manche pour placer la note.
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =======================================================================
+      // 1. DONNÉES MUSICALES & CONSTANTES
+      // =======================================================================
+      const NOTES_EN = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+      const NOTES_EN_DISPLAY = ['C', 'C#/D♭', 'D', 'D#/E♭', 'E', 'F', 'F#/G♭', 'G', 'G#/A♭', 'A', 'A#/B♭', 'B'];
+      const NOTES_FR = ['Do', 'Do#', 'Ré', 'Ré#', 'Mi', 'Fa', 'Fa#', 'Sol', 'Sol#', 'La', 'La#', 'Si'];
+      const NOTES_FR_DISPLAY = ['Do', 'Do#/Ré♭', 'Ré', 'Ré#/Mi♭', 'Mi', 'Fa', 'Fa#/Sol♭', 'Sol', 'Sol#/La♭', 'La', 'La#/Si♭', 'Si'];
+      const NATURAL_INDICES = [0, 2, 4, 5, 7, 9, 11]; // Do, Ré, Mi, Fa, Sol, La, Si
+
+      // Cordes ordonnées de la plus aiguë (en haut) à la plus grave (en bas)
+      const INSTRUMENTS = {
+        guitar: {
+          id: 'guitar',
+          label: 'Guitare',
+          subtitle: 'Guitare · Accordage standard Mi La Ré Sol Si Mi',
+          tuningHint: 'E B G D A E (aiguë en haut → grave en bas)',
+          storageKey: 'fretmaster_best_guitar',
+          strings: [
+            { id: 0, number: 1, midi: 64, openNote: 4,  nameFr: 'Mi aigu',  nameEn: 'High E', thickness: 1.5, wound: false },
+            { id: 1, number: 2, midi: 59, openNote: 11, nameFr: 'Si',       nameEn: 'B',      thickness: 2.0, wound: false },
+            { id: 2, number: 3, midi: 55, openNote: 7,  nameFr: 'Sol',      nameEn: 'G',      thickness: 2.6, wound: false },
+            { id: 3, number: 4, midi: 50, openNote: 2,  nameFr: 'Ré',       nameEn: 'D',      thickness: 3.3, wound: true  },
+            { id: 4, number: 5, midi: 45, openNote: 9,  nameFr: 'La',       nameEn: 'A',      thickness: 4.1, wound: true  },
+            { id: 5, number: 6, midi: 40, openNote: 4,  nameFr: 'Mi grave', nameEn: 'Low E',  thickness: 5.0, wound: true  },
+          ],
+        },
+        bass: {
+          id: 'bass',
+          label: 'Basse',
+          subtitle: 'Basse 4 cordes · Accordage standard Mi La Ré Sol',
+          tuningHint: 'G D A E (aiguë en haut → grave en bas)',
+          storageKey: 'fretmaster_best_bass',
+          strings: [
+            { id: 0, number: 1, midi: 43, openNote: 7, nameFr: 'Sol',      nameEn: 'G',     thickness: 3.6, wound: true },
+            { id: 1, number: 2, midi: 38, openNote: 2, nameFr: 'Ré',       nameEn: 'D',     thickness: 4.6, wound: true },
+            { id: 2, number: 3, midi: 33, openNote: 9, nameFr: 'La',       nameEn: 'A',     thickness: 5.8, wound: true },
+            { id: 3, number: 4, midi: 28, openNote: 4, nameFr: 'Mi grave', nameEn: 'Low E', thickness: 7.0, wound: true },
+          ],
+        },
+      };
+
+      const MAX_FRET = 12;
+      const INLAY_FRETS = [3, 5, 7, 9, 12];
+      // Colonnes : corde à vide (0.7fr) + 12 frettes égales (1fr chacune)
+      const GRID_TEMPLATE = '0.7fr repeat(12, minmax(0, 1fr))';
+
+      // =======================================================================
+      // 2. STOCKAGE SÉCURISÉ (localStorage)
+      // =======================================================================
+      function loadBestStreak(instId) {
+        try {
+          const key = INSTRUMENTS[instId].storageKey;
+          const legacy = instId === 'guitar' ? window.localStorage.getItem('fretmaster_best') : null;
+          const raw = window.localStorage.getItem(key) || legacy || '0';
+          const parsed = parseInt(raw, 10);
+          return Number.isNaN(parsed) ? 0 : parsed;
+        } catch (e) {
+          return 0;
+        }
+      }
+
+      function saveBestStreak(value) {
+        try {
+          const key = INSTRUMENTS[state.instrument].storageKey;
+          window.localStorage.setItem(key, String(value));
+        } catch (e) {
+          // Ignorer si localStorage est bloqué
+        }
+      }
+
+      // =======================================================================
+      // 3. ÉTAT DU JEU
+      // =======================================================================
+      const state = {
+        instrument: 'guitar',     // 'guitar' | 'bass'
+        mode: 'guess',            // 'guess' | 'place'
+        notation: 'fr',           // 'fr' | 'en'
+        accidentals: false,       // false = naturelles, true = avec # / ♭
+        minFretRange: 0,          // 0 | 5
+        maxFretRange: 12,         // 5 | 12
+        activeStrings: [0, 1, 2, 3, 4, 5],
+        showAllNotes: false,
+        soundEnabled: true,
+
+        score: 0,
+        streak: 0,
+        bestStreak: 0,
+
+        targetStringId: null,
+        targetFret: null,
+        targetNoteIndex: null,
+        locked: false,
+        autoNextTimer: null,
+      };
+
+      function getStrings() {
+        return INSTRUMENTS[state.instrument].strings;
+      }
+
+      // =======================================================================
+      // 4. SYNTHÉTISEUR AUDIO WEB AUDIO API (SÉCURISÉ)
+      // =======================================================================
+      let audioCtx = null;
+
+      function getAudioCtx() {
+        try {
+          if (!audioCtx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (!Ctx) return null;
+            audioCtx = new Ctx();
+          }
+          if (audioCtx.state === 'suspended') {
+            audioCtx.resume().catch(() => {});
+          }
+          return audioCtx;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function midiToFreq(midi) {
+        return 440 * Math.pow(2, (midi - 69) / 12);
+      }
+
+      function playNoteSound(stringId, fret) {
+        if (!state.soundEnabled) return;
+        try {
+          const ctx = getAudioCtx();
+          if (!ctx) return;
+
+          const str = getStrings()[stringId];
+          if (!str) return;
+          const freq = midiToFreq(str.midi + fret);
+          const now = ctx.currentTime;
+          const isBass = state.instrument === 'bass';
+
+          const osc1 = ctx.createOscillator();
+          const osc2 = ctx.createOscillator();
+          osc1.type = isBass ? 'sine' : 'triangle';
+          osc2.type = isBass ? 'triangle' : 'sawtooth';
+          osc1.frequency.setValueAtTime(freq, now);
+          osc2.frequency.setValueAtTime(isBass ? freq * 2 : freq, now);
+
+          const filter = ctx.createBiquadFilter();
+          filter.type = 'lowpass';
+          if (isBass) {
+            filter.frequency.setValueAtTime(Math.min(freq * 5, 950), now);
+            filter.frequency.exponentialRampToValueAtTime(Math.max(freq * 1.5, 110), now + 1.4);
+            filter.Q.value = 1.1;
+          } else {
+            filter.frequency.setValueAtTime(Math.min(freq * 7, 4200), now);
+            filter.frequency.exponentialRampToValueAtTime(Math.max(freq * 1.4, 220), now + 1.1);
+            filter.Q.value = 1.5;
+          }
+
+          const g1 = ctx.createGain();
+          const g2 = ctx.createGain();
+          g1.gain.value = isBass ? 0.85 : 0.65;
+          g2.gain.value = isBass ? 0.22 : 0.28;
+
+          const env = ctx.createGain();
+          env.gain.setValueAtTime(0.0001, now);
+          env.gain.linearRampToValueAtTime(isBass ? 0.55 : 0.45, now + (isBass ? 0.018 : 0.012));
+          env.gain.exponentialRampToValueAtTime(isBass ? 0.24 : 0.18, now + (isBass ? 0.35 : 0.25));
+          env.gain.exponentialRampToValueAtTime(0.0001, now + (isBass ? 2.1 : 1.65));
+
+          osc1.connect(g1);
+          osc2.connect(g2);
+          g1.connect(filter);
+          g2.connect(filter);
+          filter.connect(env);
+          env.connect(ctx.destination);
+
+          osc1.start(now);
+          osc2.start(now);
+          osc1.stop(now + (isBass ? 2.15 : 1.7));
+          osc2.stop(now + (isBass ? 2.15 : 1.7));
+        } catch (e) {
+          // Ne jamais bloquer l'interface si l'audio échoue
+        }
+      }
+
+      // =======================================================================
+      // 5. UTILITAIRES DE NOTATION
+      // =======================================================================
+      function getNoteIndex(stringId, fret) {
+        const str = getStrings()[stringId];
+        return (str.openNote + fret) % 12;
+      }
+
+      function formatNote(noteIdx, compact) {
+        if (state.notation === 'fr') {
+          return compact ? NOTES_FR[noteIdx] : NOTES_FR_DISPLAY[noteIdx];
+        }
+        return compact ? NOTES_EN[noteIdx] : NOTES_EN_DISPLAY[noteIdx];
+      }
+
+      function formatStringName(str) {
+        return state.notation === 'fr' ? str.nameFr : str.nameEn;
+      }
+
+      // =======================================================================
+      // 6. CONSTRUCTION DU MANCHE & INTERFACE
+      // =======================================================================
+      function updateStatsUI() {
+        document.getElementById('stat-score').textContent = String(state.score);
+        document.getElementById('stat-streak').textContent = String(state.streak);
+        document.getElementById('stat-best').textContent = String(state.bestStreak);
+      }
+
+      function setFeedback(type, message) {
+        const box = document.getElementById('feedback-box');
+        if (!box) return;
+        box.textContent = message;
+        if (type === 'success') {
+          box.className = 'px-4 py-2 rounded-xl text-sm font-semibold border border-emerald-500/60 bg-emerald-500/15 text-emerald-300 min-w-[190px] text-center transition';
+        } else if (type === 'error') {
+          box.className = 'px-4 py-2 rounded-xl text-sm font-semibold border border-rose-500/60 bg-rose-500/15 text-rose-300 min-w-[190px] text-center transition';
+        } else {
+          box.className = 'px-4 py-2 rounded-xl text-sm font-semibold border border-zinc-800 bg-zinc-900 text-zinc-400 min-w-[190px] text-center transition';
+        }
+      }
+
+      function buildFretboard() {
+        const numbersEl = document.getElementById('fret-numbers');
+        const inlaysEl = document.getElementById('fret-inlays');
+        const gridEl = document.getElementById('fretboard-grid');
+        if (!numbersEl || !inlaysEl || !gridEl) return;
+
+        // 1. Numéros de frettes
+        numbersEl.style.gridTemplateColumns = GRID_TEMPLATE;
+        numbersEl.innerHTML = '';
+        for (let f = 0; f <= MAX_FRET; f++) {
+          const num = document.createElement('div');
+          num.className = 'text-center py-0.5';
+          num.textContent = f === 0 ? '0' : String(f);
+          if (INLAY_FRETS.includes(f)) {
+            num.classList.add('text-amber-400');
+          }
+          numbersEl.appendChild(num);
+        }
+
+        // 2. Repères de touche (3, 5, 7, 9, 12 double)
+        inlaysEl.style.display = 'grid';
+        inlaysEl.style.gridTemplateColumns = GRID_TEMPLATE;
+        inlaysEl.innerHTML = '';
+        for (let f = 0; f <= MAX_FRET; f++) {
+          const col = document.createElement('div');
+          col.className = 'relative flex flex-col items-center justify-center';
+          if (f === 12) {
+            col.innerHTML =
+              '<div class="w-3.5 h-3.5 rounded-full bg-amber-100/75 shadow-inner mb-8 sm:mb-10"></div>' +
+              '<div class="w-3.5 h-3.5 rounded-full bg-amber-100/75 shadow-inner mt-8 sm:mt-10"></div>';
+          } else if (INLAY_FRETS.includes(f)) {
+            col.innerHTML = '<div class="w-3.5 h-3.5 rounded-full bg-amber-100/70 shadow-inner"></div>';
+          }
+          inlaysEl.appendChild(col);
+        }
+
+        // 3. Grille des cordes et frettes
+        gridEl.innerHTML = '';
+        const strings = getStrings();
+        const isBass = state.instrument === 'bass';
+        const rowHeightClass = isBass ? 'h-14 sm:h-16' : 'h-11 sm:h-12';
+
+        strings.forEach((str) => {
+          const row = document.createElement('div');
+          row.className = 'relative grid items-center';
+          row.style.gridTemplateColumns = GRID_TEMPLATE;
+
+          // Corde visuelle continue sur toute la largeur
+          const wire = document.createElement('div');
+          wire.id = `string-wire-${str.id}`;
+          wire.className = `absolute left-0 right-0 pointer-events-none z-10 ${str.wound ? 'string-wound' : 'string-plain'}`;
+          wire.style.height = `${str.thickness}px`;
+          row.appendChild(wire);
+
+          // Cases (0 à 12)
+          for (let fret = 0; fret <= MAX_FRET; fret++) {
+            const cell = document.createElement('button');
+            cell.type = 'button';
+            cell.dataset.string = String(str.id);
+            cell.dataset.fret = String(fret);
+            cell.className = `relative ${rowHeightClass} flex items-center justify-center focus:outline-none group z-20 cursor-pointer`;
+
+            // Fond légèrement assombri pour la zone corde à vide (frette 0)
+            if (fret === 0) {
+              cell.classList.add('bg-black/45');
+              const openLabel = document.createElement('span');
+              openLabel.id = `open-label-${str.id}`;
+              openLabel.className = 'absolute left-1.5 text-[10px] font-mono font-bold text-zinc-400 z-20 pointer-events-none';
+              openLabel.textContent = NOTES_EN[str.openNote];
+              cell.appendChild(openLabel);
+            }
+
+            // Sillet (après la frette 0) ou frette métallique
+            const fretLine = document.createElement('div');
+            if (fret === 0) {
+              fretLine.className = 'absolute right-0 top-0 bottom-0 w-1.5 nut-wire pointer-events-none z-10';
+            } else {
+              fretLine.className = 'absolute right-0 top-0 bottom-0 w-[2px] fret-wire pointer-events-none z-10';
+            }
+            cell.appendChild(fretLine);
+
+            // Emplacement de la pastille de note
+            const badgeSlot = document.createElement('div');
+            badgeSlot.id = `badge-${str.id}-${fret}`;
+            badgeSlot.className = 'relative z-30 flex items-center justify-center pointer-events-none';
+            cell.appendChild(badgeSlot);
+
+            // Surbrillance au survol
+            const hoverRing = document.createElement('div');
+            hoverRing.className = 'absolute w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-amber-400/0 group-hover:bg-amber-400/20 transition pointer-events-none z-20';
+            cell.appendChild(hoverRing);
+
+            cell.addEventListener('click', () => onFretClick(str.id, fret));
+            row.appendChild(cell);
+          }
+
+          gridEl.appendChild(row);
+        });
+
+        refreshBadges();
+      }
+
+      function animateStringVibration(stringId) {
+        const wire = document.getElementById(`string-wire-${stringId}`);
+        if (!wire) return;
+        wire.classList.remove('vibrating');
+        void wire.offsetWidth; // Force le reflow pour relancer l'animation
+        wire.classList.add('vibrating');
+      }
+
+      function showDot(stringId, fret, label, variant) {
+        const slot = document.getElementById(`badge-${stringId}-${fret}`);
+        if (!slot) return;
+        slot.innerHTML = '';
+
+        const dot = document.createElement('div');
+        let colors = 'bg-amber-400 text-zinc-950 border-amber-200 shadow-amber-500/40';
+        if (variant === 'correct') {
+          colors = 'bg-emerald-500 text-zinc-950 border-emerald-200 shadow-emerald-500/40';
+        } else if (variant === 'wrong') {
+          colors = 'bg-rose-500 text-white border-rose-200 shadow-rose-500/40';
+        }
+        dot.className = `badge-pop w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-[10px] sm:text-xs font-extrabold border-2 shadow-lg ${colors}`;
+        dot.textContent = label;
+        slot.appendChild(dot);
+      }
+
+      function refreshBadges() {
+        const strings = getStrings();
+        strings.forEach((str) => {
+          for (let f = 0; f <= MAX_FRET; f++) {
+            const slot = document.getElementById(`badge-${str.id}-${f}`);
+            if (slot) slot.innerHTML = '';
+          }
+        });
+
+        if (state.showAllNotes) {
+          strings.forEach((str) => {
+            for (let f = state.minFretRange; f <= state.maxFretRange; f++) {
+              const noteIdx = getNoteIndex(str.id, f);
+              const isNatural = NATURAL_INDICES.includes(noteIdx);
+              if (!state.accidentals && !isNatural) continue;
+
+              const slot = document.getElementById(`badge-${str.id}-${f}`);
+              if (!slot) continue;
+
+              const dot = document.createElement('div');
+              dot.className = `w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-[10px] sm:text-xs font-bold shadow-md border ${
+                isNatural
+                  ? 'bg-zinc-900/95 text-amber-300 border-amber-500/70'
+                  : 'bg-zinc-900/80 text-zinc-300 border-zinc-600'
+              }`;
+              dot.textContent = formatNote(noteIdx, true);
+              slot.appendChild(dot);
+            }
+          });
+          return;
+        }
+
+        if (state.mode === 'guess' && state.targetStringId !== null && state.targetFret !== null) {
+          showDot(state.targetStringId, state.targetFret, '?', 'target');
+        }
+
+        strings.forEach((str) => {
+          const openLabel = document.getElementById(`open-label-${str.id}`);
+          if (!openLabel) return;
+          if (state.mode === 'place' && str.id === state.targetStringId) {
+            openLabel.className = 'absolute left-1 text-[10px] font-mono font-bold text-amber-300 bg-amber-500/20 px-1 rounded z-20 pointer-events-none border border-amber-400/50';
+          } else {
+            openLabel.className = 'absolute left-1.5 text-[10px] font-mono font-bold text-zinc-400 z-20 pointer-events-none';
+          }
+        });
+      }
+
+      function buildStringFilters() {
+        const container = document.getElementById('string-filters');
+        if (!container) return;
+        container.innerHTML = '';
+
+        getStrings().forEach((str) => {
+          const active = state.activeStrings.includes(str.id);
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `px-2.5 py-1 rounded-lg text-xs font-semibold border transition cursor-pointer ${
+            active
+              ? 'bg-amber-500/20 border-amber-400 text-amber-300'
+              : 'bg-zinc-900 border-zinc-800 text-zinc-500 hover:text-zinc-300'
+          }`;
+          btn.textContent = `${str.number}. ${formatStringName(str)}`;
+          btn.addEventListener('click', () => toggleStringFilter(str.id));
+          container.appendChild(btn);
+        });
+      }
+
+      function toggleStringFilter(stringId) {
+        if (state.activeStrings.includes(stringId)) {
+          if (state.activeStrings.length === 1) return; // Garder au moins 1 corde
+          state.activeStrings = state.activeStrings.filter((id) => id !== stringId);
+        } else {
+          state.activeStrings.push(stringId);
+        }
+        buildStringFilters();
+        if (!state.showAllNotes) nextQuestion();
+      }
+
+      function buildNoteButtons() {
+        const container = document.getElementById('note-buttons');
+        if (!container) return;
+        container.innerHTML = '';
+
+        const indices = state.accidentals ? [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] : NATURAL_INDICES;
+        container.className = state.accidentals
+          ? 'grid grid-cols-3 sm:grid-cols-6 gap-2 sm:gap-3'
+          : 'grid grid-cols-4 sm:grid-cols-7 gap-2 sm:gap-3';
+
+        indices.forEach((noteIdx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.dataset.note = String(noteIdx);
+          btn.className = 'py-3 px-2 rounded-xl bg-zinc-900 border border-zinc-700 text-white font-bold text-sm sm:text-base hover:bg-zinc-800 hover:border-amber-400 transition active:scale-95 cursor-pointer';
+          btn.textContent = formatNote(noteIdx, false);
+          btn.addEventListener('click', () => onNoteButtonClick(noteIdx, btn));
+          container.appendChild(btn);
+        });
+      }
+
+      // =======================================================================
+      // 7. LOGIQUE DU JEU
+      // =======================================================================
+      function clearAutoNext() {
+        if (state.autoNextTimer) {
+          clearTimeout(state.autoNextTimer);
+          state.autoNextTimer = null;
+        }
+      }
+
+      function nextQuestion() {
+        clearAutoNext();
+        state.locked = false;
+
+        if (state.showAllNotes) {
+          document.getElementById('question-kicker').textContent = 'Mode · Révision libre';
+          document.getElementById('question-text').textContent = 'Explore le manche en cliquant sur les cases';
+          document.getElementById('answer-panel').classList.add('hidden');
+          document.getElementById('place-hint-panel').classList.add('hidden');
+          setFeedback('neutral', 'Toutes les notes sont affichées');
+          refreshBadges();
+          return;
+        }
+
+        // Réinitialiser les styles des boutons de notes
+        document.querySelectorAll('#note-buttons button').forEach((btn) => {
+          btn.className = 'py-3 px-2 rounded-xl bg-zinc-900 border border-zinc-700 text-white font-bold text-sm sm:text-base hover:bg-zinc-800 hover:border-amber-400 transition active:scale-95 cursor-pointer';
+        });
+
+        // Choisir une position aléatoire valide
+        const pool = state.activeStrings.length > 0 ? state.activeStrings : getStrings().map((s) => s.id);
+        let candidate = null;
+        let attempts = 0;
+
+        while (attempts < 40) {
+          attempts++;
+          const sId = pool[Math.floor(Math.random() * pool.length)];
+          const fret = state.minFretRange + Math.floor(Math.random() * (state.maxFretRange - state.minFretRange + 1));
+          const noteIdx = getNoteIndex(sId, fret);
+          if (!state.accidentals && !NATURAL_INDICES.includes(noteIdx)) continue;
+          if (sId === state.targetStringId && fret === state.targetFret && pool.length > 1) continue;
+          candidate = { sId, fret, noteIdx };
+          break;
+        }
+
+        if (!candidate) {
+          const sId = pool[0];
+          const fret = state.minFretRange;
+          candidate = { sId, fret, noteIdx: getNoteIndex(sId, fret) };
+        }
+
+        state.targetStringId = candidate.sId;
+        state.targetFret = candidate.fret;
+        state.targetNoteIndex = candidate.noteIdx;
+
+        const kicker = document.getElementById('question-kicker');
+        const qText = document.getElementById('question-text');
+        const strName = formatStringName(getStrings()[state.targetStringId]);
+
+        if (state.mode === 'guess') {
+          kicker.textContent = 'Mode · Trouver la note';
+          qText.innerHTML = `Quelle note sur la corde de <span class="text-amber-400">${strName}</span> (case ${state.targetFret}) ?`;
+          document.getElementById('answer-panel').classList.remove('hidden');
+          document.getElementById('place-hint-panel').classList.add('hidden');
+          setFeedback('neutral', 'Choisis le nom de la note ci-dessous');
+          refreshBadges();
+          playNoteSound(state.targetStringId, state.targetFret);
+        } else {
+          kicker.textContent = 'Mode · Placer la note';
+          const noteLabel = formatNote(state.targetNoteIndex, false);
+          qText.innerHTML = `Trouve le <span class="text-amber-400">${noteLabel}</span> sur la corde de <span class="text-amber-400">${strName}</span>`;
+          document.getElementById('answer-panel').classList.add('hidden');
+          document.getElementById('place-hint-panel').classList.remove('hidden');
+          setFeedback('neutral', `Clique sur une case (${state.minFretRange} à ${state.maxFretRange}) de cette corde`);
+          refreshBadges();
+        }
+      }
+
+      function onNoteButtonClick(selectedNoteIdx, btnEl) {
+        if (state.locked || state.showAllNotes || state.mode !== 'guess') return;
+        state.locked = true;
+
+        const isCorrect = selectedNoteIdx === state.targetNoteIndex;
+        playNoteSound(state.targetStringId, state.targetFret);
+        animateStringVibration(state.targetStringId);
+
+        if (isCorrect) {
+          state.score += 1;
+          state.streak += 1;
+          if (state.streak > state.bestStreak) {
+            state.bestStreak = state.streak;
+            saveBestStreak(state.bestStreak);
+          }
+          btnEl.classList.remove('bg-zinc-900', 'border-zinc-700', 'text-white');
+          btnEl.classList.add('bg-emerald-500', 'border-emerald-300', 'text-zinc-950');
+          showDot(state.targetStringId, state.targetFret, formatNote(state.targetNoteIndex, true), 'correct');
+          setFeedback('success', `Bravo ! C'est bien ${formatNote(state.targetNoteIndex, false)}`);
+        } else {
+          state.streak = 0;
+          btnEl.classList.remove('bg-zinc-900', 'border-zinc-700', 'text-white');
+          btnEl.classList.add('bg-rose-500', 'border-rose-300', 'text-white');
+          showDot(state.targetStringId, state.targetFret, formatNote(state.targetNoteIndex, true), 'wrong');
+          setFeedback('error', `Raté ! C'était ${formatNote(state.targetNoteIndex, false)}`);
+        }
+
+        updateStatsUI();
+        state.autoNextTimer = setTimeout(nextQuestion, 1300);
+      }
+
+      function onFretClick(stringId, fret) {
+        playNoteSound(stringId, fret);
+        animateStringVibration(stringId);
+
+        if (state.showAllNotes || state.mode !== 'place' || state.locked) {
+          if (state.showAllNotes) {
+            const noteName = formatNote(getNoteIndex(stringId, fret), false);
+            setFeedback('neutral', `${formatStringName(getStrings()[stringId])} · case ${fret} = ${noteName}`);
+          }
+          return;
+        }
+
+        if (stringId !== state.targetStringId) {
+          setFeedback('neutral', `Clique sur la corde de ${formatStringName(getStrings()[state.targetStringId])} !`);
+          return;
+        }
+
+        state.locked = true;
+        const clickedNoteIdx = getNoteIndex(stringId, fret);
+        const isCorrect = clickedNoteIdx === state.targetNoteIndex;
+
+        if (isCorrect) {
+          state.score += 1;
+          state.streak += 1;
+          if (state.streak > state.bestStreak) {
+            state.bestStreak = state.streak;
+            saveBestStreak(state.bestStreak);
+          }
+          showDot(stringId, fret, formatNote(clickedNoteIdx, true), 'correct');
+          setFeedback('success', `Parfait ! ${formatNote(clickedNoteIdx, false)} est à la case ${fret}`);
+        } else {
+          state.streak = 0;
+          showDot(stringId, fret, formatNote(clickedNoteIdx, true), 'wrong');
+          // Montrer la bonne case sur la même corde
+          for (let f = state.minFretRange; f <= state.maxFretRange; f++) {
+            if (getNoteIndex(stringId, f) === state.targetNoteIndex) {
+              showDot(stringId, f, formatNote(state.targetNoteIndex, true), 'correct');
+              break;
+            }
+          }
+          setFeedback('error', `Ici c'est ${formatNote(clickedNoteIdx, false)}`);
+        }
+
+        updateStatsUI();
+        state.autoNextTimer = setTimeout(nextQuestion, 1450);
+      }
+
+      // =======================================================================
+      // 8. GESTION D'INSTRUMENT & CONTRÔLES UI
+      // =======================================================================
+      function updateToggleStyles(activeBtn, inactiveBtn, activeClasses, inactiveClasses) {
+        if (activeBtn) activeBtn.className = activeClasses;
+        if (inactiveBtn) inactiveBtn.className = inactiveClasses;
+      }
+
+      function setInstrument(instId, shouldStartQuestion) {
+        if (!INSTRUMENTS[instId]) return;
+        state.instrument = instId;
+        const inst = INSTRUMENTS[instId];
+
+        state.activeStrings = inst.strings.map((s) => s.id);
+        state.score = 0;
+        state.streak = 0;
+        state.bestStreak = loadBestStreak(instId);
+        state.targetStringId = null;
+        state.targetFret = null;
+
+        const subtitleEl = document.getElementById('header-subtitle');
+        const hintEl = document.getElementById('tuning-hint');
+        if (subtitleEl) subtitleEl.textContent = inst.subtitle;
+        if (hintEl) hintEl.textContent = inst.tuningHint;
+
+        const btnGuitar = document.getElementById('inst-guitar');
+        const btnBass = document.getElementById('inst-bass');
+        const activeCls = 'px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition bg-amber-500 text-zinc-950 shadow cursor-pointer';
+        const inactiveCls = 'px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition text-zinc-300 hover:text-white cursor-pointer';
+        if (instId === 'guitar') {
+          updateToggleStyles(btnGuitar, btnBass, activeCls, inactiveCls);
+        } else {
+          updateToggleStyles(btnBass, btnGuitar, activeCls, inactiveCls);
+        }
+
+        updateStatsUI();
+        buildStringFilters();
+        buildNoteButtons();
+        buildFretboard();
+
+        if (shouldStartQuestion) {
+          nextQuestion();
+        }
+      }
+
+      function setRange(minFret, maxFret) {
+        state.minFretRange = minFret;
+        state.maxFretRange = maxFret;
+        const activeCls = 'px-2.5 py-1.5 rounded-lg text-xs font-semibold transition bg-zinc-700 text-white cursor-pointer';
+        const inactiveCls = 'px-2.5 py-1.5 rounded-lg text-xs font-semibold transition text-zinc-400 hover:text-white cursor-pointer';
+        document.getElementById('range-0-5').className = (minFret === 0 && maxFret === 5) ? activeCls : inactiveCls;
+        document.getElementById('range-0-12').className = (minFret === 0 && maxFret === 12) ? activeCls : inactiveCls;
+        document.getElementById('range-5-12').className = (minFret === 5 && maxFret === 12) ? activeCls : inactiveCls;
+        nextQuestion();
+      }
+
+      function hideStartOverlay() {
+        const overlay = document.getElementById('start-overlay');
+        if (!overlay) return;
+        overlay.classList.add('hidden');
+        overlay.style.display = 'none';
+      }
+
+      function initEvents() {
+        // Boutons de l'écran de démarrage (Guitare / Basse)
+        document.querySelectorAll('#start-overlay [data-instrument]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const instId = btn.getAttribute('data-instrument') || 'guitar';
+            // 1. Masquer immédiatement l'écran de démarrage
+            hideStartOverlay();
+            // 2. Initialiser l'audio de façon sécurisée (ne bloque jamais)
+            try {
+              getAudioCtx();
+            } catch (e) {}
+            // 3. Configurer l'instrument, dessiner le manche et lancer la question
+            setInstrument(instId, true);
+          });
+        });
+
+        // Sélecteur rapide Guitare / Basse dans la barre de réglages
+        document.getElementById('inst-guitar').addEventListener('click', () => {
+          if (state.instrument !== 'guitar') setInstrument('guitar', true);
+        });
+        document.getElementById('inst-bass').addEventListener('click', () => {
+          if (state.instrument !== 'bass') setInstrument('bass', true);
+        });
+
+        // Mode de jeu
+        const btnGuess = document.getElementById('mode-guess');
+        const btnPlace = document.getElementById('mode-place');
+        const modeActive = 'px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition bg-amber-500 text-zinc-950 shadow cursor-pointer';
+        const modeInactive = 'px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition text-zinc-300 hover:text-white cursor-pointer';
+
+        btnGuess.addEventListener('click', () => {
+          state.mode = 'guess';
+          state.showAllNotes = false;
+          document.getElementById('toggle-show-all').className = 'px-3 py-2 rounded-xl text-xs font-semibold border border-zinc-800 bg-zinc-900 text-zinc-300 hover:text-white hover:border-zinc-700 transition cursor-pointer';
+          updateToggleStyles(btnGuess, btnPlace, modeActive, modeInactive);
+          nextQuestion();
+        });
+
+        btnPlace.addEventListener('click', () => {
+          state.mode = 'place';
+          state.showAllNotes = false;
+          document.getElementById('toggle-show-all').className = 'px-3 py-2 rounded-xl text-xs font-semibold border border-zinc-800 bg-zinc-900 text-zinc-300 hover:text-white hover:border-zinc-700 transition cursor-pointer';
+          updateToggleStyles(btnPlace, btnGuess, modeActive, modeInactive);
+          nextQuestion();
+        });
+
+        // Notation Do Ré Mi / C D E
+        const btnFr = document.getElementById('notation-fr');
+        const btnEn = document.getElementById('notation-en');
+        const notActive = 'px-2.5 py-1.5 rounded-lg text-xs font-semibold transition bg-zinc-700 text-white cursor-pointer';
+        const notInactive = 'px-2.5 py-1.5 rounded-lg text-xs font-semibold transition text-zinc-400 hover:text-white cursor-pointer';
+
+        btnFr.addEventListener('click', () => {
+          state.notation = 'fr';
+          updateToggleStyles(btnFr, btnEn, notActive, notInactive);
+          buildStringFilters();
+          buildNoteButtons();
+          if (state.showAllNotes) {
+            refreshBadges();
+          } else {
+            nextQuestion();
+          }
+        });
+
+        btnEn.addEventListener('click', () => {
+          state.notation = 'en';
+          updateToggleStyles(btnEn, btnFr, notActive, notInactive);
+          buildStringFilters();
+          buildNoteButtons();
+          if (state.showAllNotes) {
+            refreshBadges();
+          } else {
+            nextQuestion();
+          }
+        });
+
+        // Altérations
+        const btnAcc = document.getElementById('toggle-accidentals');
+        btnAcc.addEventListener('click', () => {
+          state.accidentals = !state.accidentals;
+          btnAcc.innerHTML = state.accidentals
+            ? 'Altérations : <span class="text-amber-400">Toutes (#/♭)</span>'
+            : 'Altérations : <span class="text-zinc-500">Naturelles</span>';
+          buildNoteButtons();
+          if (state.showAllNotes) {
+            refreshBadges();
+          } else {
+            nextQuestion();
+          }
+        });
+
+        // Zones du manche (0-5, 0-12, 5-12)
+        document.getElementById('range-0-5').addEventListener('click', () => setRange(0, 5));
+        document.getElementById('range-0-12').addEventListener('click', () => setRange(0, 12));
+        document.getElementById('range-5-12').addEventListener('click', () => setRange(5, 12));
+
+        // Mode révision libre
+        const btnShowAll = document.getElementById('toggle-show-all');
+        btnShowAll.addEventListener('click', () => {
+          state.showAllNotes = !state.showAllNotes;
+          if (state.showAllNotes) {
+            btnShowAll.className = 'px-3 py-2 rounded-xl text-xs font-semibold border border-amber-400 bg-amber-500/20 text-amber-300 transition cursor-pointer';
+          } else {
+            btnShowAll.className = 'px-3 py-2 rounded-xl text-xs font-semibold border border-zinc-800 bg-zinc-900 text-zinc-300 hover:text-white hover:border-zinc-700 transition cursor-pointer';
+          }
+          nextQuestion();
+        });
+
+        // Son
+        const btnSound = document.getElementById('toggle-sound');
+        btnSound.addEventListener('click', () => {
+          state.soundEnabled = !state.soundEnabled;
+          document.getElementById('icon-sound-on').classList.toggle('hidden', !state.soundEnabled);
+          document.getElementById('icon-sound-off').classList.toggle('hidden', state.soundEnabled);
+        });
+
+        // Toutes les cordes
+        document.getElementById('btn-all-strings').addEventListener('click', () => {
+          state.activeStrings = getStrings().map((s) => s.id);
+          buildStringFilters();
+          if (!state.showAllNotes) nextQuestion();
+        });
+
+        // Question suivante
+        document.getElementById('btn-next').addEventListener('click', nextQuestion);
+      }
+
+      // =======================================================================
+      // 9. INITIALISATION AU CHARGEMENT
+      // =======================================================================
+      document.addEventListener('DOMContentLoaded', () => {
+        state.bestStreak = loadBestStreak('guitar');
+        updateStatsUI();
+        buildStringFilters();
+        buildNoteButtons();
+        buildFretboard();
+        initEvents();
+      });
+    })();
+  </script>
+</body>
+</html>
